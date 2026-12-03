@@ -468,6 +468,13 @@ class PlayerViewModel(
                 )
         }.launchIn(viewModelScope)
 
+        playerConnection.offlineQueueCacheProgress
+            .onEach { progress ->
+                if (_uiState.value.offlineCacheFillProgress != progress) {
+                    _uiState.value = _uiState.value.copy(offlineCacheFillProgress = progress)
+                }
+            }.launchIn(viewModelScope)
+
         var preloadOptions: List<Any>? = null
         combine(
             playerConnection.queueState,
@@ -2120,6 +2127,7 @@ class PlayerViewModel(
         val isQueueLoading: Boolean = false,
         val queueTitle: String? = null,
         val queueChips: List<RadioQueueChip> = emptyList(),
+        val offlineCacheFillProgress: Map<String, Float> = emptyMap(),
         val isVideoModeActive: Boolean = false,
         val isVideoModeResolving: Boolean = false,
         val isFullscreen: Boolean = false,

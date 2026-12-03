@@ -279,6 +279,8 @@ data class QueueTrack(
     val isLiked: Boolean,
     val isSaved: Boolean,
     val isDownloaded: Boolean = false,
+    /** 1 = fully local, 0..1 = prefetch in progress, 0 = known remote, null = unknown */
+    val cacheFillProgress: Float? = null,
     val isSuggested: Boolean = false,
     val canRemove: Boolean = true,
     val queueIndex: Int = -1,
@@ -291,6 +293,7 @@ internal fun prepareQueueTracks(
     items: List<PlayerViewModel.QueueItemUiModel>,
     entryKeys: List<Long>,
     downloadedSongIds: Set<String>,
+    cacheFillProgress: Map<String, Float> = emptyMap(),
 ): List<QueueTrack> =
     items.mapIndexed { index, item ->
         val entryKey = entryKeys[index]
@@ -304,6 +307,7 @@ internal fun prepareQueueTracks(
             isLiked = item.isLiked,
             isSaved = item.isSaved,
             isDownloaded = item.id in downloadedSongIds,
+            cacheFillProgress = cacheFillProgress[item.id],
             isSuggested = item.isSuggested,
             canRemove = entryKey >= 0,
             queueIndex = index,
@@ -1481,11 +1485,19 @@ private fun TrackItem(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (track.thumbnailUrl != null) {
+                        val saturation =
+                            when (val fill = track.cacheFillProgress) {
+                                null -> 1f
+                                1f -> 1f
+                                0f -> 0f
+                                else -> 0.25f + 0.75f * fill
+                            }
                         AsyncImage(
                             url = track.thumbnailUrl,
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
+                            saturation = saturation,
                         )
                     } else {
                         Icon(
@@ -1694,8 +1706,14 @@ fun QueueScreen(
             uiState.queueItems,
             uiState.queueEntryKeys,
             downloadedSongIds,
+            uiState.offlineCacheFillProgress,
         ) {
-            prepareQueueTracks(uiState.queueItems, uiState.queueEntryKeys, downloadedSongIds)
+            prepareQueueTracks(
+                uiState.queueItems,
+                uiState.queueEntryKeys,
+                downloadedSongIds,
+                uiState.offlineCacheFillProgress,
+            )
         }
 
     LaunchedEffect(uiState.queueEntryKeys, tracks) {

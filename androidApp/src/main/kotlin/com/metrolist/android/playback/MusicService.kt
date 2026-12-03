@@ -57,6 +57,7 @@ import com.metrolist.android.cast.AndroidMdnsCastDiscovery
 import com.metrolist.android.constants.MediaSessionConstants
 import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
+import com.metrolist.android.playback.offlinefirst.OfflineFirstCoordinator
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
@@ -423,6 +424,9 @@ class MusicService :
         private set
 
     private lateinit var queueCoordinator: AndroidQueueCoordinator
+    private var offlineFirstCoordinator: OfflineFirstCoordinator? = null
+    val offlineQueueCacheProgress: kotlinx.coroutines.flow.StateFlow<Map<String, Float>>?
+        get() = offlineFirstCoordinator?.queueCacheProgress
     private lateinit var transitions: AndroidQueueTransitions
     internal val crossfadeState: StateFlow<AndroidCrossfadeState?> get() = transitions.crossfadeState
     private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
@@ -657,6 +661,15 @@ class MusicService :
                 onAdvance = { advanceQueueAfterCurrent() },
             )
         queueCoordinator.transitions = transitions
+        offlineFirstCoordinator =
+            OfflineFirstCoordinator(
+                scope = serviceScope,
+                player = player,
+                queueCoordinator = queueCoordinator,
+                audioCacheManager = audioCacheManager,
+                database = database,
+                resolveResource = { song -> fetchPlaybackResource(song, wantVideo = false).resource },
+            ).also { it.start() }
         videoMode =
             AndroidVideoModeController(
                 player = player,
@@ -3402,6 +3415,7 @@ class MusicService :
             return
         }
         playbackBenchmark.cancel()
+        offlineFirstCoordinator?.stop()
         // A failure while saving state must not leak the session, or the next service fails with a duplicate session ID.
         try {
             releasePlaybackState()

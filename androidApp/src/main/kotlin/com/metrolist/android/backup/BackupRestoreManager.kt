@@ -633,6 +633,12 @@ class BackupRestoreManager(
                 request.settings?.let(Settings.shared::importBackupSettings)
                 if (request.hasDatabase) {
                     Settings.shared.restoreDatabaseLikes(likedSongs, request.settings?.entries?.mapTo(mutableSetOf()) { it.key })
+                    val restoredDb = getDatabaseBuilder(context).build()
+                    try {
+                        runBlocking { CrossAppCachedAudioRemapper.remapAfterRestore(context, restoredDb) }
+                    } finally {
+                        restoredDb.close()
+                    }
                 }
                 Settings.shared.flush()
             }

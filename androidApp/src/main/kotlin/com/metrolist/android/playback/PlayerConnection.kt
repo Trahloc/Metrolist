@@ -291,6 +291,9 @@ class PlayerConnection(
     private val _bufferedProgress = MutableStateFlow(0f)
     override val bufferedProgress: StateFlow<Float> = _bufferedProgress.asStateFlow()
 
+    private val _offlineQueueCacheProgress = MutableStateFlow<Map<String, Float>>(emptyMap())
+    override val offlineQueueCacheProgress: StateFlow<Map<String, Float>> = _offlineQueueCacheProgress.asStateFlow()
+
     private val _queueSongs = MutableStateFlow<List<SongItem>>(emptyList())
     override val queueSongs: StateFlow<List<SongItem>> = _queueSongs.asStateFlow()
     private val _queueSnapshot = MutableStateFlow(MusicQueueSnapshot())
@@ -769,6 +772,14 @@ class PlayerConnection(
         }
         scope.launch {
             service.sleepTimerController.state.collect { _sleepTimerState.value = it }
+        }
+        scope.launch {
+            val progress = service.offlineQueueCacheProgress
+            if (progress != null) {
+                progress.collect { _offlineQueueCacheProgress.value = it }
+            } else {
+                _offlineQueueCacheProgress.value = emptyMap()
+            }
         }
     }
 
