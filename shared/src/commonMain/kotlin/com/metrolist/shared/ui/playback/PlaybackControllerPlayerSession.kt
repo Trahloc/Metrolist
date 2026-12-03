@@ -66,6 +66,9 @@ class PlaybackControllerPlayerSession(
             }
     }
 
+    override val offlineQueueCacheProgress: StateFlow<Map<String, Float>> =
+        MutableStateFlow<Map<String, Float>>(emptyMap()).asStateFlow()
+
     override val isConnected: StateFlow<Boolean> = MutableStateFlow(true).asStateFlow()
     override val currentSong = derive { it.currentSong }
     override val isPlaying = derive { it.isPlaying }

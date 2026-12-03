@@ -273,6 +273,7 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+        buildConfigField("Boolean", "OFFLINE_FIRST_VARIANT", "false")
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -327,6 +328,13 @@ android {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
         }
+        create("offline") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".offline"
+            manifestPlaceholders["appLabel"] = "Metroloc"
+            buildConfigField("Boolean", "OFFLINE_FIRST_VARIANT", "true")
+            matchingFallbacks += "debug"
+        }
     }
 
     compileOptions {
@@ -355,6 +363,7 @@ android {
         }
         // The debug source set holds the no-op Sentry reporters.
         getByName("izzy").kotlin.directories += "src/debug/kotlin"
+        getByName("offline").kotlin.directories += "src/debug/kotlin"
     }
 
     packaging {

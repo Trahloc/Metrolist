@@ -44,6 +44,7 @@ interface PlayerSession {
     val sleepTimerState: StateFlow<SleepTimerState>
     val castDevices: StateFlow<List<CastDevice>>
     val castState: StateFlow<CastState>
+    val offlineQueueCacheProgress: StateFlow<Map<String, Float>>
 
     fun currentPositionMs(): Long
 

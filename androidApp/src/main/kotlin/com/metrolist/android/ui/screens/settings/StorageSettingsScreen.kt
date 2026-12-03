@@ -62,8 +62,12 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.animated_artwork_cache
 import com.metrolist.shared.generated.resources.cache_size_warning_message
 import com.metrolist.shared.generated.resources.cache_size_warning_title
+import com.metrolist.shared.generated.resources.allow_fallback_in_ordered_mode
+import com.metrolist.shared.generated.resources.allow_fallback_in_ordered_mode_desc
 import com.metrolist.shared.generated.resources.cache_whole_song_while_playing
 import com.metrolist.shared.generated.resources.cache_whole_song_while_playing_desc
+import com.metrolist.shared.generated.resources.offline_first_enabled
+import com.metrolist.shared.generated.resources.offline_first_enabled_desc
 import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.change_folder
 import com.metrolist.shared.generated.resources.clear_all_downloads
@@ -205,6 +209,8 @@ fun StorageSettingsScreen(
     var musicVideoCacheEntries by remember { mutableIntStateOf(0) }
     var maxSongCacheSize by remember { mutableIntStateOf(Settings.shared.maxSongCacheSize) }
     var cacheWholeSongWhilePlaying by remember { mutableStateOf(Settings.shared.cacheWholeSongWhilePlaying) }
+    var offlineFirstEnabled by remember { mutableStateOf(Settings.shared.offlineFirstEnabled) }
+    var allowFallbackInOrderedMode by remember { mutableStateOf(Settings.shared.allowFallbackInOrderedMode) }
     var maxImageCacheSize by remember { mutableIntStateOf(Settings.shared.maxImageCacheSize) }
     var maxAnimatedCoverCacheSize by remember { mutableIntStateOf(Settings.shared.animatedArtworkCacheSize) }
     var cacheLimitRequestId by remember { mutableIntStateOf(0) }
@@ -882,6 +888,37 @@ fun StorageSettingsScreen(
                                     cacheWholeSongWhilePlaying = enabled
                                 },
                                 enabled = maxSongCacheSize != 0,
+                            ),
+                        isFirst = false,
+                        isLast = false,
+                    )
+
+                    SettingsSubScreenItemRow(
+                        item =
+                            switchSettingsItem(
+                                title = stringResource(Res.string.offline_first_enabled),
+                                description = stringResource(Res.string.offline_first_enabled_desc),
+                                checked = offlineFirstEnabled,
+                                onCheckedChange = { enabled ->
+                                    Settings.shared.offlineFirstEnabled = enabled
+                                    offlineFirstEnabled = enabled
+                                },
+                            ),
+                        isFirst = false,
+                        isLast = false,
+                    )
+
+                    SettingsSubScreenItemRow(
+                        item =
+                            switchSettingsItem(
+                                title = stringResource(Res.string.allow_fallback_in_ordered_mode),
+                                description = stringResource(Res.string.allow_fallback_in_ordered_mode_desc),
+                                checked = allowFallbackInOrderedMode,
+                                onCheckedChange = { enabled ->
+                                    Settings.shared.allowFallbackInOrderedMode = enabled
+                                    allowFallbackInOrderedMode = enabled
+                                },
+                                enabled = offlineFirstEnabled,
                             ),
                         isFirst = false,
                         isLast = false,
